@@ -1,0 +1,21 @@
+- name: Deploy app on EC2
+  hosts: targets
+  become: yes
+  tasks:
+    - name: Ensure Node.js is installed
+      yum:
+        name: nodejs
+        state: present
+
+    - name: Copy app code
+      copy:
+        src: ../app/
+        dest: /home/ec2-user/app/
+        owner: ec2-user
+        mode: 0755
+
+    - name: Install dependencies
+      command: npm install chdir=/home/ec2-user/app
+
+    - name: Restart application via pm2 or systemd
+      shell: pm2 restart all || pm2 start index.js
